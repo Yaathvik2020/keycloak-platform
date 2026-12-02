@@ -9,7 +9,7 @@ variable "env" {
 
 variable "region" {
   type    = string
-  default = "ap-south-1"
+  default = "us-east-1"
 }
 
 # The EKS cluster and VPC are owned by the platform/network team; we only look them up.

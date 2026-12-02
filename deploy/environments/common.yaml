@@ -6,12 +6,12 @@ versions:
   keycloakOperator: "26.8.2"
 
 aws:
-  region: ap-south-1
+  region: us-east-1
   accountId: "111122223333"
 
 keycloak:
   image:
-    repository: 111122223333.dkr.ecr.ap-south-1.amazonaws.com/keycloak
+    repository: 111122223333.dkr.ecr.us-east-1.amazonaws.com/keycloak
     tag: v26.8.2-r1
   # Operator update strategy. "Auto" lets the operator do rolling updates for
   # compatible (patch) upgrades and a recreate for minor/major upgrades.

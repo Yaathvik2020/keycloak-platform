@@ -1,9 +1,9 @@
 aws:
   externalSecretsRoleArn: arn:aws:iam::111122223333:role/keycloak-stage-external-secrets
-  certificateArn: arn:aws:acm:ap-south-1:111122223333:certificate/stage-cert-id
+  certificateArn: arn:aws:acm:us-east-1:111122223333:certificate/stage-cert-id
 
 keycloak:
   hostname: auth.stage.example.com
   instances: 2
   db:
-    host: keycloak-stage.cluster-def456.ap-south-1.rds.amazonaws.com
+    host: keycloak-stage.cluster-def456.us-east-1.rds.amazonaws.com

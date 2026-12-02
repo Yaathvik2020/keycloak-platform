@@ -34,7 +34,7 @@ concurrency:
 env:
   TF_IN_AUTOMATION: "true"
   WORKDIR: terraform/keycloak-config
-  AWS_REGION: ap-south-1
+  AWS_REGION: us-east-1
 
 jobs:
   setup:

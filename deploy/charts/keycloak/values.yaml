@@ -3,7 +3,7 @@ env: dev
 namespace: iam
 
 aws:
-  region: ap-south-1
+  region: us-east-1
   externalSecretsRoleArn: ""
   certificateArn: ""
   wafAclArn: ""
@@ -13,7 +13,7 @@ keycloak:
   hostname: auth.dev.example.com
   instances: 1
   image:
-    repository: 111122223333.dkr.ecr.ap-south-1.amazonaws.com/keycloak
+    repository: 111122223333.dkr.ecr.us-east-1.amazonaws.com/keycloak
     tag: v26.8.2-r1
   updateStrategy: Auto
   logLevel: "info"
