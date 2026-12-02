@@ -19,7 +19,7 @@ variable "db_subnet_ids" { type = list(string) }
 
 variable "aurora_engine_version" {
   type    = string
-  default = "16.6"
+  default = "16.15"
 }
 
 variable "aurora_instance_class" {
