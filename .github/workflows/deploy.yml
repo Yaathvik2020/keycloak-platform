@@ -41,7 +41,7 @@ jobs:
         run: aws ecr describe-images --repository-name keycloak --image-ids imageTag=${{ inputs.image_tag }} > /dev/null
 
       - name: kubeconfig
-        run: aws eks update-kubeconfig --name platform-${{ inputs.env }} --region $AWS_REGION
+        run: aws eks update-kubeconfig --name boutique-${{ inputs.env }} --region $AWS_REGION
 
       - uses: azure/setup-helm@v4
       - name: Install helmfile
