@@ -1,0 +1,12 @@
+aws:
+  externalSecretsRoleArn: arn:aws:iam::111122223333:role/keycloak-dev-external-secrets
+  certificateArn: arn:aws:acm:ap-south-1:111122223333:certificate/dev-cert-id
+
+keycloak:
+  hostname: auth.dev.example.com
+  instances: 1
+  db:
+    host: keycloak-dev.cluster-abc123.ap-south-1.rds.amazonaws.com
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 1500Mi }

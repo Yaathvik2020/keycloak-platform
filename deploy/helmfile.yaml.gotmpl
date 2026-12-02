@@ -1,0 +1,45 @@
+# helmfile -e <dev|stage|prod> diff|apply
+# Image tag is promoted, never rebuilt:
+#   helmfile -e stage apply --state-values-set keycloak.image.tag=v26.8.2-r3
+
+environments:
+  dev:
+    values: [environments/common.yaml, environments/dev.yaml]
+  stage:
+    values: [environments/common.yaml, environments/stage.yaml]
+  prod:
+    values: [environments/common.yaml, environments/prod.yaml]
+---
+repositories:
+  - name: external-secrets
+    url: https://charts.external-secrets.io
+
+helmDefaults:
+  atomic: true          # roll back the helm release if it fails
+  wait: true
+  timeout: 900
+  createNamespace: true
+
+releases:
+  # 1. External Secrets Operator (SSM -> K8s Secrets)
+  - name: external-secrets
+    namespace: external-secrets
+    chart: external-secrets/external-secrets
+    version: {{ .Values.versions.externalSecrets | quote }}
+    values:
+      - installCRDs: true
+
+  # 2. Keycloak Operator + CRDs. Manifests are vendored INTO GIT by
+  #    scripts/fetch-operator-manifests.sh during an upgrade, so the diff is reviewed in a PR.
+  - name: keycloak-operator
+    namespace: {{ .Values.namespace }}
+    chart: ./charts/keycloak-operator
+    needs: [external-secrets/external-secrets]
+
+  # 3. Keycloak itself (Keycloak CR + secrets + PDB + ingress)
+  - name: keycloak
+    namespace: {{ .Values.namespace }}
+    chart: ./charts/keycloak
+    needs: [{{ .Values.namespace }}/keycloak-operator]
+    values:
+      - values/keycloak.yaml.gotmpl

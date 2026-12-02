@@ -1,0 +1,74 @@
+name: deploy
+
+# Promote an already-built, already-scanned image tag to an environment.
+#   dev -> stage -> prod with the SAME tag. stage/prod need Environment approval.
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        type: choice
+        options: [dev, stage, prod]
+        required: true
+      image_tag:
+        description: "Released tag, e.g. v26.8.2-r1"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.env }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/gha-keycloak-deploy-${{ inputs.env }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Image tag exists in ECR
+        run: aws ecr describe-images --repository-name keycloak --image-ids imageTag=${{ inputs.image_tag }} > /dev/null
+
+      - name: kubeconfig
+        run: aws eks update-kubeconfig --name platform-${{ inputs.env }} --region $AWS_REGION
+
+      - uses: azure/setup-helm@v4
+      - name: Install helmfile
+        run: |
+          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.1.7/helmfile_1.1.7_linux_amd64.tar.gz | tar xz helmfile
+          sudo mv helmfile /usr/local/bin/
+          helm plugin install https://github.com/databus23/helm-diff
+
+      - name: Upgrade operator CRDs first (Helm never upgrades crds/)
+        run: kubectl apply --server-side --force-conflicts -f deploy/charts/keycloak-operator/crds/
+
+      - name: helmfile diff
+        working-directory: deploy
+        run: helmfile -e ${{ inputs.env }} diff --state-values-set keycloak.image.tag=${{ inputs.image_tag }}
+
+      - name: helmfile apply
+        working-directory: deploy
+        run: helmfile -e ${{ inputs.env }} apply --state-values-set keycloak.image.tag=${{ inputs.image_tag }}
+
+      - name: Wait for operator rollout
+        run: |
+          kubectl -n iam wait keycloak/keycloak --for=condition=Ready=true --timeout=20m
+          kubectl -n iam get keycloak keycloak -o jsonpath='{.status.conditions}' | jq .
+
+      - name: Smoke test
+        run: |
+          if [ "${{ inputs.env }}" = "prod" ]; then HOST=auth.example.com; else HOST=auth.${{ inputs.env }}.example.com; fi
+          curl -fsS "https://$HOST/realms/rac/.well-known/openid-configuration" \
+            | jq -e '.code_challenge_methods_supported | index("S256")'
+          echo "Deployed ${{ inputs.image_tag }} to ${{ inputs.env }}"

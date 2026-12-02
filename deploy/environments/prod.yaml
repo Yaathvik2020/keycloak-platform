@@ -1,0 +1,13 @@
+aws:
+  externalSecretsRoleArn: arn:aws:iam::111122223333:role/keycloak-prod-external-secrets
+  certificateArn: arn:aws:acm:ap-south-1:111122223333:certificate/prod-cert-id
+  wafAclArn: arn:aws:wafv2:ap-south-1:111122223333:regional/webacl/keycloak-prod/abc123
+
+keycloak:
+  hostname: auth.example.com
+  instances: 3          # spread across 3 AZs
+  db:
+    host: keycloak-prod.cluster-ghi789.ap-south-1.rds.amazonaws.com
+  resources:
+    requests: { cpu: "2", memory: 2Gi }
+    limits: { memory: 3Gi }

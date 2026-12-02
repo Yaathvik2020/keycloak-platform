@@ -1,0 +1,165 @@
+name: terraform-keycloak-config
+
+# Plan/apply discipline:
+#   PR            -> plan for dev, stage AND prod, posted as PR comments (no apply)
+#   merge to main -> plan + apply dev automatically
+#   manual run    -> plan + apply stage or prod; the apply job waits for the
+#                    GitHub Environment reviewers and applies EXACTLY the reviewed plan file
+# A nightly run plans every env with no apply: a non-empty plan = console drift.
+
+on:
+  pull_request:
+    paths: ["terraform/keycloak-config/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/keycloak-config/**"]
+  workflow_dispatch:
+    inputs:
+      env:
+        type: choice
+        options: [stage, prod]
+        required: true
+  schedule:
+    - cron: "30 1 * * *" # 07:00 IST drift check
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: tf-keycloak-${{ github.event.inputs.env || github.ref }}
+  cancel-in-progress: false   # never cancel a running apply
+
+env:
+  TF_IN_AUTOMATION: "true"
+  WORKDIR: terraform/keycloak-config
+  AWS_REGION: ap-south-1
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      envs: ${{ steps.m.outputs.envs }}
+      apply: ${{ steps.m.outputs.apply }}
+    steps:
+      - id: m
+        run: |
+          case "${{ github.event_name }}" in
+            pull_request|schedule) echo 'envs=["dev","stage","prod"]' >> "$GITHUB_OUTPUT"; echo "apply=false" >> "$GITHUB_OUTPUT" ;;
+            push)                  echo 'envs=["dev"]'                >> "$GITHUB_OUTPUT"; echo "apply=true"  >> "$GITHUB_OUTPUT" ;;
+            workflow_dispatch)     echo "envs=[\"${{ inputs.env }}\"]" >> "$GITHUB_OUTPUT"; echo "apply=true"  >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  plan:
+    needs: setup
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.setup.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.13.4", terraform_wrapper: false }
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/gha-keycloak-terraform-${{ matrix.env }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Keycloak credentials from SSM
+        run: |
+          SECRET=$(aws ssm get-parameter --with-decryption \
+            --name "/keycloak/${{ matrix.env }}/terraform-client-secret" --query Parameter.Value --output text)
+          echo "::add-mask::$SECRET"
+          echo "KEYCLOAK_CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
+          echo "KEYCLOAK_CLIENT_ID=terraform"   >> "$GITHUB_ENV"
+          if [ "${{ matrix.env }}" = "prod" ]; then URL=https://auth.example.com; else URL=https://auth.${{ matrix.env }}.example.com; fi
+          echo "KEYCLOAK_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Init / validate
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          terraform fmt -check -recursive
+          terraform init -input=false -backend-config=env/${{ matrix.env }}.backend.hcl
+          terraform validate
+
+      - name: Plan
+        id: plan
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          set +e
+          terraform plan -input=false -lock-timeout=5m -detailed-exitcode \
+            -var-file=env/${{ matrix.env }}.tfvars -out=tfplan
+          code=$?
+          set -e
+          [ "$code" -eq 1 ] && exit 1
+          echo "changes=$([ "$code" -eq 2 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          terraform show -no-color tfplan > plan.txt
+
+      - name: Drift alert (nightly)
+        if: github.event_name == 'schedule' && steps.plan.outputs.changes == 'true'
+        run: |
+          echo "::error::Drift detected in ${{ matrix.env }}: someone changed Keycloak outside Terraform. Check admin events."
+          exit 1
+
+      - name: Comment plan on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          ENV_NAME: ${{ matrix.env }}
+        with:
+          script: |
+            const fs = require('fs');
+            let plan = fs.readFileSync(`${process.env.WORKDIR}/plan.txt`, 'utf8');
+            if (plan.length > 60000) plan = plan.slice(0, 60000) + '\n... (truncated, see artifact)';
+            await github.rest.issues.createComment({
+              ...context.repo, issue_number: context.issue.number,
+              body: `### Terraform plan: \`${process.env.ENV_NAME}\`\n<details><summary>show</summary>\n\n\`\`\`hcl\n${plan}\n\`\`\`\n</details>`
+            });
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ matrix.env }}
+          path: |
+            ${{ env.WORKDIR }}/tfplan
+            ${{ env.WORKDIR }}/plan.txt
+          retention-days: 1   # plan files can contain sensitive values
+
+  apply:
+    needs: [setup, plan]
+    if: needs.setup.outputs.apply == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: ${{ fromJSON(needs.setup.outputs.envs) }}
+    environment: ${{ matrix.env }}   # prod/stage: required reviewers read plan.txt first
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.13.4", terraform_wrapper: false }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/gha-keycloak-terraform-${{ matrix.env }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ matrix.env }}
+          path: ${{ env.WORKDIR }}
+      - name: Keycloak credentials from SSM
+        run: |
+          SECRET=$(aws ssm get-parameter --with-decryption \
+            --name "/keycloak/${{ matrix.env }}/terraform-client-secret" --query Parameter.Value --output text)
+          echo "::add-mask::$SECRET"
+          echo "KEYCLOAK_CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
+          echo "KEYCLOAK_CLIENT_ID=terraform"   >> "$GITHUB_ENV"
+          if [ "${{ matrix.env }}" = "prod" ]; then URL=https://auth.example.com; else URL=https://auth.${{ matrix.env }}.example.com; fi
+          echo "KEYCLOAK_URL=$URL" >> "$GITHUB_ENV"
+      - name: Apply the reviewed plan
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          terraform init -input=false -backend-config=env/${{ matrix.env }}.backend.hcl
+          terraform apply -input=false -lock-timeout=5m tfplan
+      - name: Verify realm security settings
+        run: scripts/verify-realm.sh rac

@@ -1,0 +1,90 @@
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  extensions:
+    name: Gradle test (Keycloak extensions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14" }
+      - name: Test
+        working-directory: image/extensions
+        run: gradle --no-daemon test collectProviders
+
+  image:
+    name: Docker build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: image
+          push: false
+          load: true
+          tags: keycloak:pr-${{ github.event.number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: keycloak:pr-${{ github.event.number }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  terraform:
+    name: Terraform fmt + validate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        stack: [aws-infra, keycloak-config]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.13.4" }
+      - run: terraform fmt -check -recursive
+        working-directory: terraform/${{ matrix.stack }}
+      - run: terraform init -backend=false -input=false && terraform validate
+        working-directory: terraform/${{ matrix.stack }}
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive
+        working-directory: terraform/${{ matrix.stack }}
+
+  helm:
+    name: Helm lint + render every environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Install helmfile + kubeconform
+        run: |
+          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.1.7/helmfile_1.1.7_linux_amd64.tar.gz | tar xz helmfile
+          curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          sudo mv helmfile kubeconform /usr/local/bin/
+      - run: helm lint deploy/charts/keycloak
+      - name: Render & validate (dev, stage, prod)
+        working-directory: deploy
+        run: |
+          for env in dev stage prod; do
+            echo "::group::$env"
+            helmfile -e "$env" --selector name=keycloak template --skip-deps \
+              | kubeconform -strict -ignore-missing-schemas -summary
+            echo "::endgroup::"
+          done
+
+  scripts:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh

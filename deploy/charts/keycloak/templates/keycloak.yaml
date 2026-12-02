@@ -1,0 +1,81 @@
+{{- $kc := .Values.keycloak -}}
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: Keycloak
+metadata:
+  name: {{ $kc.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/part-of: keycloak-platform
+    environment: {{ .Values.env }}
+spec:
+  instances: {{ $kc.instances }}
+  image: "{{ $kc.image.repository }}:{{ $kc.image.tag }}"
+  startOptimized: true          # image was built with `kc.sh build`
+
+  update:
+    strategy: {{ $kc.updateStrategy }}
+
+  db:
+    vendor: postgres
+    # AWS Advanced JDBC Wrapper (jar baked into the image) for fast Aurora failover
+    url: "jdbc:aws-wrapper:postgresql://{{ $kc.db.host }}:{{ $kc.db.port }}/{{ $kc.db.database }}?sslmode=require"
+    usernameSecret: { name: keycloak-db, key: username }
+    passwordSecret: { name: keycloak-db, key: password }
+    poolMinSize: {{ $kc.db.poolMinSize }}
+    poolMaxSize: {{ $kc.db.poolMaxSize }}
+
+  hostname:
+    hostname: "https://{{ $kc.hostname }}"
+    strict: true
+
+  # TLS terminates at the ALB; pods speak HTTP inside the VPC
+  http:
+    httpEnabled: true
+  proxy:
+    headers: xforwarded
+
+  ingress:
+    enabled: true
+    className: {{ $kc.ingress.className }}
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+      alb.ingress.kubernetes.io/certificate-arn: {{ .Values.aws.certificateArn | quote }}
+      alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      alb.ingress.kubernetes.io/healthcheck-path: /realms/master
+      {{- with .Values.aws.wafAclArn }}
+      # WAF rate-limit rules in front of the login endpoints (credential stuffing)
+      alb.ingress.kubernetes.io/wafv2-acl-arn: {{ . | quote }}
+      {{- end }}
+
+  additionalOptions:
+    - name: db-driver
+      value: software.amazon.jdbc.Driver
+    - name: log-level
+      value: {{ $kc.logLevel | quote }}
+    - name: log-console-output
+      value: json
+
+  resources:
+    {{- toYaml $kc.resources | nindent 4 }}
+
+  scheduling:
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: keycloak
+            app.kubernetes.io/instance: {{ $kc.name }}
+
+  unsupported:
+    podTemplate:
+      spec:
+        containers:
+          - name: keycloak
+            env:
+              # Short DNS cache so Aurora failover is picked up quickly
+              - name: JAVA_OPTS_APPEND
+                value: "-Dnetworkaddress.cache.ttl=5 -XX:MaxRAMPercentage=70"

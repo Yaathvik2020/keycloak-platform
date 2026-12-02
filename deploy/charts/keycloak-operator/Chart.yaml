@@ -1,0 +1,8 @@
+apiVersion: v2
+name: keycloak-operator
+description: >-
+  Vendored Keycloak Operator manifests (CRDs + operator Deployment), pinned to a version.
+  crds/ and templates/operator.yaml are written by scripts/fetch-operator-manifests.sh.
+type: application
+version: 1.0.0
+appVersion: "26.8.2"

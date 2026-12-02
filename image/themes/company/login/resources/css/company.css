@@ -1,0 +1,8 @@
+/* Make password-policy and OTP errors impossible to miss
+   (hidden policy errors once caused an "Update Password loop" incident). */
+.alert-error,
+.kc-feedback-text,
+#input-error {
+  font-weight: 600;
+  font-size: 0.95rem;
+}

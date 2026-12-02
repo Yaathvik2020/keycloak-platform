@@ -1,0 +1,7 @@
+# Rendered by helmfile from the environment values (common.yaml + <env>.yaml)
+env: {{ .Environment.Name }}
+namespace: {{ .Values.namespace }}
+aws:
+{{ toYaml .Values.aws | indent 2 }}
+keycloak:
+{{ toYaml .Values.keycloak | indent 2 }}

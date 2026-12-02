@@ -1,0 +1,6 @@
+apiVersion: v2
+name: keycloak
+description: Keycloak CR (operator-managed) + ExternalSecrets + PDB for one environment
+type: application
+version: 1.0.0
+appVersion: "26.8.2"

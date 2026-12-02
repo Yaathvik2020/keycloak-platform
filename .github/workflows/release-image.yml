@@ -1,0 +1,89 @@
+name: release-image
+
+# Release = push a tag:  git tag v26.8.2-r1 && git push origin v26.8.2-r1
+#   26.8.2 -> upstream Keycloak version (must equal KEYCLOAK_VERSION in image/Dockerfile)
+#   r1     -> our rebuild number (new extension, theme change, CVE base-image rebuild...)
+# ECR tags are IMMUTABLE: the same tag is promoted dev -> stage -> prod, never rebuilt.
+
+on:
+  push:
+    tags: ["v*.*.*-r*"]
+
+permissions:
+  contents: write   # create the GitHub release
+  id-token: write   # OIDC -> AWS
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REPOSITORY: keycloak
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches Dockerfile Keycloak version
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"                       # v26.8.2-r1
+          TAG_KC="$(echo "$TAG" | sed -E 's/^v([0-9.]+)-r[0-9]+$/\1/')"
+          FILE_KC="$(grep -E '^ARG KEYCLOAK_VERSION=' image/Dockerfile | cut -d= -f2)"
+          echo "tag=$TAG keycloak(tag)=$TAG_KC keycloak(Dockerfile)=$FILE_KC"
+          if [ "$TAG_KC" != "$FILE_KC" ]; then
+            echo "::error::Tag Keycloak version ($TAG_KC) != Dockerfile KEYCLOAK_VERSION ($FILE_KC)"
+            exit 1
+          fi
+          echo "keycloak=$FILE_KC" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14" }
+      - name: Test extensions
+        working-directory: image/extensions
+        run: gradle --no-daemon -PkeycloakVersion=${{ steps.ver.outputs.keycloak }} test
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.ECR_PUSH_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build (load locally for scanning)
+        uses: docker/build-push-action@v6
+        with:
+          context: image
+          load: true
+          push: false
+          build-args: KEYCLOAK_VERSION=${{ steps.ver.outputs.keycloak }}
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trivy scan (block on fixable CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.ref_name }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Push to ECR
+        run: docker push "${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.ref_name }}"
+
+      - name: GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            **Image:** `${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.ref_name }}`
+            **Keycloak:** ${{ steps.ver.outputs.keycloak }}
+
+            Deploy: Actions → deploy → env=dev, image_tag=${{ github.ref_name }}

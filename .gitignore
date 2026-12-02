@@ -1,0 +1,10 @@
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+plan.txt
+**/backend_override.tf
+image/extensions/build/
+image/extensions/.gradle/
+.idea/
+.vscode/

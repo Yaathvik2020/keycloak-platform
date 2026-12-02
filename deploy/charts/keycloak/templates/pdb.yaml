@@ -1,0 +1,14 @@
+{{- if gt (int .Values.keycloak.instances) 1 }}
+# Keep at least N-1 pods during node drains / cluster upgrades
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.keycloak.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: keycloak
+      app.kubernetes.io/instance: {{ .Values.keycloak.name }}
+{{- end }}

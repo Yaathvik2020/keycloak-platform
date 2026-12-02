@@ -1,0 +1,30 @@
+# Defaults; real values come from deploy/environments/*.yaml via helmfile
+env: dev
+namespace: iam
+
+aws:
+  region: ap-south-1
+  externalSecretsRoleArn: ""
+  certificateArn: ""
+  wafAclArn: ""
+
+keycloak:
+  name: keycloak
+  hostname: auth.dev.example.com
+  instances: 1
+  image:
+    repository: 111122223333.dkr.ecr.ap-south-1.amazonaws.com/keycloak
+    tag: v26.8.2-r1
+  updateStrategy: Auto
+  logLevel: "info"
+  db:
+    host: ""
+    port: 5432
+    database: keycloak
+    poolMinSize: 10
+    poolMaxSize: 50
+  ingress:
+    className: alb
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 1500Mi }
