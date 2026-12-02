@@ -1,7 +1,7 @@
 aws:
-  externalSecretsRoleArn: arn:aws:iam::111122223333:role/keycloak-prod-external-secrets
-  certificateArn: arn:aws:acm:us-east-1:111122223333:certificate/prod-cert-id
-  wafAclArn: arn:aws:wafv2:us-east-1:111122223333:regional/webacl/keycloak-prod/abc123
+  externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-prod-external-secrets
+  certificateArn: arn:aws:acm:us-east-1:214920156606:certificate/prod-cert-id
+  wafAclArn: arn:aws:wafv2:us-east-1:214920156606:regional/webacl/keycloak-prod/abc123
 
 keycloak:
   hostname: auth.example.com

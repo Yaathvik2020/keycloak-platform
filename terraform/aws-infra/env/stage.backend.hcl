@@ -1,4 +1,4 @@
-bucket       = "example-tfstate-111122223333"
+bucket       = "example-tfstate-214920156606"
 key          = "aws-infra/stage/terraform.tfstate"
 region       = "us-east-1"
 encrypt      = true

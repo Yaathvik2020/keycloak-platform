@@ -106,5 +106,5 @@ creating the `terraform` admin client, GitHub environments and variables).
 
 ## What to replace for a real account
 
-Account ID `111122223333`, region, VPC/subnet IDs, cluster names, hostnames
+Account ID `214920156606`, region, VPC/subnet IDs, cluster names, hostnames
 (`*.example.com`), ACM/WAF ARNs, GitHub repo `example-org/keycloak-platform`.

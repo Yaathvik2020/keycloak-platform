@@ -1,6 +1,6 @@
 aws:
-  externalSecretsRoleArn: arn:aws:iam::111122223333:role/keycloak-stage-external-secrets
-  certificateArn: arn:aws:acm:us-east-1:111122223333:certificate/stage-cert-id
+  externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-stage-external-secrets
+  certificateArn: arn:aws:acm:us-east-1:214920156606:certificate/stage-cert-id
 
 keycloak:
   hostname: auth.stage.example.com

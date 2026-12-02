@@ -7,11 +7,11 @@ versions:
 
 aws:
   region: us-east-1
-  accountId: "111122223333"
+  accountId: "214920156606"
 
 keycloak:
   image:
-    repository: 111122223333.dkr.ecr.us-east-1.amazonaws.com/keycloak
+    repository: 214920156606.dkr.ecr.us-east-1.amazonaws.com/keycloak
     tag: v26.8.2-r1
   # Operator update strategy. "Auto" lets the operator do rolling updates for
   # compatible (patch) upgrades and a recreate for minor/major upgrades.
