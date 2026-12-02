@@ -1,8 +1,8 @@
 env = "dev"
 urls = {
-  portal       = "https://portal.dev.example.com"
-  admin_portal = "https://admin.dev.example.com"
-  app_link     = "app.dev.example.com"
+  portal       = "https://portal-dev.ksysglobaltech.online"
+  admin_portal = "https://admin-dev.ksysglobaltech.online"
+  app_link     = "app-dev.ksysglobaltech.online"
 }
 enable_legacy_ropc_client = true
 create_test_user          = true

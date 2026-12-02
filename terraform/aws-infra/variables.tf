@@ -42,7 +42,7 @@ variable "create_ecr_repo" {
 variable "github_repo" {
   description = "owner/repo allowed to assume the CI roles via GitHub OIDC"
   type        = string
-  default     = "example-org/keycloak-platform"
+  default     = "Yaathvik2020/keycloak-platform"
 }
 
 variable "keycloak_namespace" {

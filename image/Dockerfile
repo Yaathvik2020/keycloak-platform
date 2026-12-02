@@ -53,7 +53,7 @@ FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}
 ARG KEYCLOAK_VERSION
 LABEL org.opencontainers.image.title="keycloak" \
       org.opencontainers.image.description="Keycloak ${KEYCLOAK_VERSION} with company extensions" \
-      org.opencontainers.image.source="https://github.com/example-org/keycloak-platform"
+      org.opencontainers.image.source="https://github.com/Yaathvik2020/keycloak-platform"
 
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 

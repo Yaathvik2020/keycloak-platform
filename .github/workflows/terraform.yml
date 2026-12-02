@@ -75,7 +75,7 @@ jobs:
           echo "::add-mask::$SECRET"
           echo "KEYCLOAK_CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
           echo "KEYCLOAK_CLIENT_ID=terraform"   >> "$GITHUB_ENV"
-          if [ "${{ matrix.env }}" = "prod" ]; then URL=https://auth.example.com; else URL=https://auth.${{ matrix.env }}.example.com; fi
+          case "${{ matrix.env }}" in dev) H=ksys-dev.ksysglobaltech.online ;; stage) H=ksys-stage.ksysglobaltech.online ;; *) H=ksys.ksysglobaltech.online ;; esac; URL=https://$H
           echo "KEYCLOAK_URL=$URL" >> "$GITHUB_ENV"
 
       - name: Init / validate
@@ -154,7 +154,7 @@ jobs:
           echo "::add-mask::$SECRET"
           echo "KEYCLOAK_CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
           echo "KEYCLOAK_CLIENT_ID=terraform"   >> "$GITHUB_ENV"
-          if [ "${{ matrix.env }}" = "prod" ]; then URL=https://auth.example.com; else URL=https://auth.${{ matrix.env }}.example.com; fi
+          case "${{ matrix.env }}" in dev) H=ksys-dev.ksysglobaltech.online ;; stage) H=ksys-stage.ksysglobaltech.online ;; *) H=ksys.ksysglobaltech.online ;; esac; URL=https://$H
           echo "KEYCLOAK_URL=$URL" >> "$GITHUB_ENV"
       - name: Apply the reviewed plan
         working-directory: ${{ env.WORKDIR }}
