@@ -1,0 +1,13 @@
+# Accepted vulnerabilities. Every entry needs: owner, reason, review date.
+# "exp:" makes Trivy fail again after that date, forcing a re-review.
+# Re-check when a new Keycloak patch release is out (bump KEYCLOAK_VERSION).
+
+# guava 33.6.0 in Keycloak 26.8.2 libs (/opt/keycloak/lib). Not fixable without a Keycloak release.
+# Impact: DoS. Owner: platform-team. Reviewed: 2026-12-03.
+CVE-2026-102554 exp:2027-01-02
+
+# sqlite-libs in Keycloak UBI9 base image. Keycloak does not use SQLite (DB is Aurora PostgreSQL).
+# Owner: platform-team. Reviewed: 2026-12-03.
+CVE-2026-119373 exp:2027-01-02
+CVE-2026-119379 exp:2027-01-02
+CVE-2026-119586 exp:2027-01-02
