@@ -12,7 +12,7 @@ aws:
 keycloak:
   image:
     repository: 214920156606.dkr.ecr.us-east-1.amazonaws.com/keycloak
-    tag: v26.8.2-r1
+    tag: v26.8.2-r2
   # Operator update strategy. "Auto" lets the operator do rolling updates for
   # compatible (patch) upgrades and a recreate for minor/major upgrades.
   updateStrategy: Auto
