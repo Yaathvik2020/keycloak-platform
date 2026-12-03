@@ -1,6 +1,6 @@
-# boutique-dev already runs External Secrets
+# External Secrets is installed by this project on boutique-dev (no other owner)
 externalSecrets:
-  install: false
+  install: true
 
 aws:
   externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-dev-external-secrets
