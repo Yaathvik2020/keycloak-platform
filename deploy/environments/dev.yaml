@@ -6,7 +6,7 @@ keycloak:
   hostname: ksys-dev.ksysglobaltech.online
   instances: 1
   db:
-    host: keycloak-dev.cluster-abc123.us-east-1.rds.amazonaws.com
+    host: keycloak-dev.cluster-c0xm4syq0ixx.us-east-1.rds.amazonaws.com
   resources:
     requests: { cpu: 500m, memory: 1Gi }
     limits: { memory: 1500Mi }
