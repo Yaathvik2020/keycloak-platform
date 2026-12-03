@@ -67,6 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
+        with: { version: v3.19.0 }   # pin Helm 3: helmfile + helm-diff plugin install
       - name: Install helmfile + kubeconform
         run: |
           curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.1.7/helmfile_1.1.7_linux_amd64.tar.gz | tar xz helmfile
