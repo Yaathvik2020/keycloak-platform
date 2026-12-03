@@ -80,10 +80,10 @@ variable "required_actions" {
     priority       = number
   }))
   default = {
-    VERIFY_EMAIL    = { enabled = true, default_action = false, priority = 10 }
-    UPDATE_PASSWORD = { enabled = true, default_action = false, priority = 20 }
-    CONFIGURE_TOTP  = { enabled = true, default_action = false, priority = 30 }
-    UPDATE_PROFILE  = { enabled = true, default_action = false, priority = 40 }
+    VERIFY_EMAIL         = { enabled = true, default_action = false, priority = 10 }
+    UPDATE_PASSWORD      = { enabled = true, default_action = false, priority = 20 }
+    CONFIGURE_TOTP       = { enabled = true, default_action = false, priority = 30 }
+    UPDATE_PROFILE       = { enabled = true, default_action = false, priority = 40 }
     TERMS_AND_CONDITIONS = { enabled = false, default_action = false, priority = 50 }
   }
 }

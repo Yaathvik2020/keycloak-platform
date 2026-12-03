@@ -7,3 +7,4 @@ urls = {
 }
 enable_legacy_ropc_client = true
 create_test_user          = true
+# applied 2026-12-03-0937

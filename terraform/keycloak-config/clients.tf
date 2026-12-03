@@ -49,7 +49,7 @@ module "mobile_app" {
 
   valid_redirect_uris = [
     "https://${var.urls.app_link}/oauth2/callback", # claimed https link (preferred)
-    "${var.mobile_scheme}:/oauth2redirect",          # private-use scheme fallback
+    "${var.mobile_scheme}:/oauth2redirect",         # private-use scheme fallback
   ]
   valid_post_logout_redirect_uris = ["${var.mobile_scheme}:/logout"]
   web_origins                     = []

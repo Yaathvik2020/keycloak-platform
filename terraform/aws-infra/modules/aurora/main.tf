@@ -57,13 +57,13 @@ resource "aws_rds_cluster" "this" {
   vpc_security_group_ids          = [aws_security_group.db.id]
   db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.this.name
 
-  storage_encrypted            = true
-  backup_retention_period      = 14
-  preferred_backup_window      = "19:00-20:00" # 00:30-01:30 IST
-  copy_tags_to_snapshot        = true
-  deletion_protection          = var.deletion_protection
-  skip_final_snapshot          = !var.deletion_protection
-  final_snapshot_identifier    = "${var.name}-final"
+  storage_encrypted               = true
+  backup_retention_period         = 14
+  preferred_backup_window         = "19:00-20:00" # 00:30-01:30 IST
+  copy_tags_to_snapshot           = true
+  deletion_protection             = var.deletion_protection
+  skip_final_snapshot             = !var.deletion_protection
+  final_snapshot_identifier       = "${var.name}-final"
   enabled_cloudwatch_logs_exports = ["postgresql"]
 
   lifecycle {

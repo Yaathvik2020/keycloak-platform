@@ -39,7 +39,7 @@ data "aws_iam_policy_document" "trust_env" {
       variable = "token.actions.githubusercontent.com:sub"
       values = [
         "${var.sub_prefix}:environment:${var.env}",
-        "${var.sub_prefix}:pull_request",   # plan on PRs
+        "${var.sub_prefix}:pull_request",        # plan on PRs
         "${var.sub_prefix}:ref:refs/heads/main", # plan jobs on main + nightly drift check
       ]
     }
@@ -164,7 +164,7 @@ resource "aws_eks_access_policy_association" "deploy_cluster" {
   principal_arn = aws_iam_role.deploy.arn
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
   access_scope { type = "cluster" }
-  depends_on    = [aws_eks_access_entry.deploy]
+  depends_on = [aws_eks_access_entry.deploy]
 }
 
 resource "aws_eks_access_policy_association" "deploy" {

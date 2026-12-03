@@ -40,12 +40,12 @@ resource "keycloak_realm" "this" {
   # ---- Brute force + security headers ----
   security_defenses {
     headers {
-      x_frame_options                     = "DENY"
-      content_security_policy             = "frame-src 'self'; frame-ancestors 'self'; object-src 'none';"
-      x_content_type_options              = "nosniff"
-      x_robots_tag                        = "none"
-      strict_transport_security           = "max-age=31536000; includeSubDomains"
-      referrer_policy                     = "no-referrer"
+      x_frame_options           = "DENY"
+      content_security_policy   = "frame-src 'self'; frame-ancestors 'self'; object-src 'none';"
+      x_content_type_options    = "nosniff"
+      x_robots_tag              = "none"
+      strict_transport_security = "max-age=31536000; includeSubDomains"
+      referrer_policy           = "no-referrer"
     }
     brute_force_detection {
       permanent_lockout                = false # permanent lockout = DoS weapon for credential stuffers

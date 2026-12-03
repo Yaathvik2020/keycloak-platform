@@ -5,11 +5,11 @@ data "aws_eks_cluster" "this" {
 }
 
 locals {
-  account_id   = data.aws_caller_identity.current.account_id
-  name         = "keycloak-${var.env}"
-  ssm_prefix   = "/keycloak/${var.env}"
-  oidc_issuer  = replace(data.aws_eks_cluster.this.identity[0].oidc[0].issuer, "https://", "")
-  node_sg_id   = data.aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
+  account_id  = data.aws_caller_identity.current.account_id
+  name        = "keycloak-${var.env}"
+  ssm_prefix  = "/keycloak/${var.env}"
+  oidc_issuer = replace(data.aws_eks_cluster.this.identity[0].oidc[0].issuer, "https://", "")
+  node_sg_id  = data.aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
 }
 
 ########################################
@@ -71,9 +71,9 @@ module "irsa_external_secrets" {
         Resource = "arn:aws:ssm:${var.region}:${local.account_id}:parameter${local.ssm_prefix}/*"
       },
       {
-        Effect   = "Allow"
-        Action   = ["kms:Decrypt"]
-        Resource = "*"
+        Effect    = "Allow"
+        Action    = ["kms:Decrypt"]
+        Resource  = "*"
         Condition = { StringEquals = { "kms:ViaService" = "ssm.${var.region}.amazonaws.com" } }
       }
     ]

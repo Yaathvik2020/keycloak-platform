@@ -25,8 +25,8 @@ resource "keycloak_user" "test_user" {
 }
 
 resource "keycloak_user_groups" "test_user" {
-  count    = var.create_test_user ? 1 : 0
-  realm_id = module.realm.realm_id
-  user_id  = keycloak_user.test_user[0].id
+  count     = var.create_test_user ? 1 : 0
+  realm_id  = module.realm.realm_id
+  user_id   = keycloak_user.test_user[0].id
   group_ids = [keycloak_group.staff.id]
 }
