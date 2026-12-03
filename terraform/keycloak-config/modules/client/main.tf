@@ -29,13 +29,12 @@ resource "keycloak_openid_client" "this" {
   full_scope_allowed           = false
   consent_required             = false
 
-  valid_redirect_uris             = var.valid_redirect_uris
-  valid_post_logout_redirect_uris = var.valid_post_logout_redirect_uris
-  web_origins                     = var.web_origins
-
-  access_token_lifespan       = var.access_token_lifespan
-  client_session_idle_timeout = var.client_session_idle_timeout
-  client_session_max_lifespan = var.client_session_max_lifespan
+  valid_redirect_uris             = var.standard_flow_enabled ? var.valid_redirect_uris : null
+  valid_post_logout_redirect_uris = var.standard_flow_enabled ? var.valid_post_logout_redirect_uris : null
+  web_origins                     = var.standard_flow_enabled ? var.web_origins : null
+  access_token_lifespan           = var.access_token_lifespan
+  client_session_idle_timeout     = var.client_session_idle_timeout
+  client_session_max_lifespan     = var.client_session_max_lifespan
 
   extra_config = local.extra_config
 

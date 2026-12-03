@@ -27,7 +27,7 @@ module "web_portal" {
   web_origins                     = [var.urls.portal]
 
   default_acr_values = ["silver"] # payments page asks for acr_values=gold (step-up)
-  audiences          = ["orders-api"]
+  audiences          = [module.orders_api.client_id]
 }
 
 resource "keycloak_openid_client_default_scopes" "web_portal" {
@@ -55,7 +55,7 @@ module "mobile_app" {
   web_origins                     = []
 
   client_session_idle_timeout = "720h" # long-lived mobile sessions via refresh tokens
-  audiences                   = ["orders-api"]
+  audiences                   = [module.orders_api.client_id]
 }
 
 ############################################
@@ -75,7 +75,7 @@ module "admin_portal" {
 
   minimum_acr           = "gold"
   access_token_lifespan = "2m"
-  audiences             = ["orders-api"]
+  audiences             = [module.orders_api.client_id]
 }
 
 ############################################
@@ -90,7 +90,7 @@ module "batch_reports" {
   access_type              = "CONFIDENTIAL"
   standard_flow_enabled    = false
   service_accounts_enabled = true
-  audiences                = ["orders-api"]
+  audiences                = [module.orders_api.client_id]
 }
 
 resource "keycloak_openid_client_service_account_role" "batch_reports_orders_read" {
