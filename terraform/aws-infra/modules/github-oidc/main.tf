@@ -159,6 +159,7 @@ resource "aws_eks_access_policy_association" "deploy_cluster" {
   principal_arn = aws_iam_role.deploy.arn
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
   access_scope { type = "cluster" }
+  depends_on    = [aws_eks_access_entry.deploy]
 }
 
 resource "aws_eks_access_policy_association" "deploy" {
@@ -170,6 +171,7 @@ resource "aws_eks_access_policy_association" "deploy" {
     type       = "namespace"
     namespaces = ["iam", "external-secrets"]
   }
+  depends_on = [aws_eks_access_entry.deploy]
 }
 
 output "ecr_push_role_arn" { value = try(aws_iam_role.ecr_push[0].arn, null) }
