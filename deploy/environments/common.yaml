@@ -1,7 +1,7 @@
 namespace: iam
 
 versions:
-  externalSecrets: "0.19.2"
+  externalSecrets: "2.15.0"
   # Keep operator == Keycloak server version (upgrade both together)
   keycloakOperator: "26.8.2"
 

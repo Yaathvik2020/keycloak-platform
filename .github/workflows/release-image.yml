@@ -21,7 +21,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check tag matches Dockerfile Keycloak version
         id: ver
@@ -36,25 +36,25 @@ jobs:
           fi
           echo "keycloak=$FILE_KC" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.14" }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "9.9.3" }
       - name: Test extensions
         working-directory: image/extensions
         run: gradle --no-daemon -PkeycloakVersion=${{ steps.ver.outputs.keycloak }} test
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.ECR_PUSH_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build (load locally for scanning)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: image
           load: true
@@ -80,7 +80,7 @@ jobs:
         run: docker push "${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.ref_name }}"
 
       - name: GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           body: |

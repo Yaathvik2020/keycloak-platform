@@ -30,9 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.env }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/gha-keycloak-deploy-${{ inputs.env }}
           aws-region: ${{ env.AWS_REGION }}
@@ -43,13 +43,13 @@ jobs:
       - name: kubeconfig
         run: aws eks update-kubeconfig --name boutique-${{ inputs.env }} --region $AWS_REGION
 
-      - uses: azure/setup-helm@v4
-        with: { version: v3.19.0 }   # pin Helm 3: helmfile + helm-diff plugin install
+      - uses: azure/setup-helm@v5
+        with: { version: v4.3.2 }
       - name: Install helmfile
         run: |
-          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.1.7/helmfile_1.1.7_linux_amd64.tar.gz | tar xz helmfile
+          curl -fsSL https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz | tar xz helmfile
           sudo mv helmfile /usr/local/bin/
-          helm plugin install https://github.com/databus23/helm-diff
+          helm plugin install https://github.com/databus23/helm-diff --verify=false
 
       - name: Upgrade operator CRDs first (Helm never upgrades crds/)
         run: kubectl apply --server-side --force-conflicts -f deploy/charts/keycloak-operator/crds/

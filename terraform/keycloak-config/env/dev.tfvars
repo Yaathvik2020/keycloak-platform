@@ -1,4 +1,5 @@
-env = "dev"
+env          = "dev"
+keycloak_url = "https://ksys-dev.ksysglobaltech.online"
 urls = {
   portal       = "https://portal-dev.ksysglobaltech.online"
   admin_portal = "https://admin-dev.ksysglobaltech.online"

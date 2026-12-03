@@ -1,3 +1,7 @@
+# boutique-dev already runs External Secrets
+externalSecrets:
+  install: false
+
 aws:
   externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-dev-external-secrets
   certificateArn: arn:aws:acm:us-east-1:214920156606:certificate/79f389f3-6418-42f7-92bc-516e4cd5c32a

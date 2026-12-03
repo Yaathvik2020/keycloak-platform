@@ -11,7 +11,7 @@
 # CI fails the release if they don't match.
 
 ARG KEYCLOAK_VERSION=26.8.2
-ARG GRADLE_IMAGE=gradle:8.14-jdk21
+ARG GRADLE_IMAGE=gradle:9.9.3-jdk21
 
 ############################
 # Stage 1: extensions

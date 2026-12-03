@@ -5,8 +5,8 @@ terraform {
   backend "s3" {}
 
   required_providers {
-    aws    = { source = "hashicorp/aws", version = "~> 6.0" }
-    random = { source = "hashicorp/random", version = "~> 3.6" }
+    aws    = { source = "hashicorp/aws", version = "~> 6.74" }
+    random = { source = "hashicorp/random", version = "~> 3.9" }
   }
 }
 

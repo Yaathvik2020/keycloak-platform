@@ -6,11 +6,11 @@ terraform {
   required_providers {
     keycloak = {
       source  = "keycloak/keycloak"
-      version = "~> 5.7" # pin: provider upgrades have caused flow drift before
+      version = "~> 5.11" # pin: provider upgrades have caused flow drift before
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.9"
     }
   }
 }
@@ -19,5 +19,6 @@ terraform {
 #   CI   : KEYCLOAK_URL, KEYCLOAK_CLIENT_ID=terraform, KEYCLOAK_CLIENT_SECRET (from SSM)
 #   local: KEYCLOAK_URL, KEYCLOAK_CLIENT_ID=admin-cli, KEYCLOAK_USER, KEYCLOAK_PASSWORD
 provider "keycloak" {
+  url   = var.keycloak_url
   realm = "master"
 }

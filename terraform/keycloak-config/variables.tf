@@ -1,5 +1,10 @@
 variable "env" { type = string }
 
+variable "keycloak_url" {
+  description = "Base URL of the Keycloak server for this environment"
+  type        = string
+}
+
 variable "realm" {
   type    = string
   default = "rac"

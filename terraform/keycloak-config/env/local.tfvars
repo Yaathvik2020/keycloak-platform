@@ -1,4 +1,5 @@
-env = "local"
+env          = "local"
+keycloak_url = "http://localhost:8080"
 urls = {
   portal       = "http://localhost:3000"
   admin_portal = "http://localhost:8081"

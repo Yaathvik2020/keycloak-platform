@@ -25,6 +25,7 @@ releases:
   - name: external-secrets
     namespace: external-secrets
     chart: external-secrets/external-secrets
+    installed: {{ .Values.externalSecrets.install }}
     version: {{ .Values.versions.externalSecrets | quote }}
     values:
       - installCRDs: true
@@ -34,7 +35,6 @@ releases:
   - name: keycloak-operator
     namespace: {{ .Values.namespace }}
     chart: ./charts/keycloak-operator
-    needs: [external-secrets/external-secrets]
 
   # 3. Keycloak itself (Keycloak CR + secrets + PDB + ingress)
   - name: keycloak

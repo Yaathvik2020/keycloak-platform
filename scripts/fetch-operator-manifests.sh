@@ -10,7 +10,9 @@ CHART_DIR="$(cd "$(dirname "$0")/../deploy/charts/keycloak-operator" && pwd)"
 
 mkdir -p "${CHART_DIR}/crds" "${CHART_DIR}/templates"
 
-for crd in keycloaks.k8s.keycloak.org-v1.yml keycloakrealmimports.k8s.keycloak.org-v1.yml; do
+# 26.8+ also has OIDC/SAML client controllers: the operator crash-loops if their CRDs are missing.
+for crd in keycloaks keycloakrealmimports keycloakoidcclients keycloaksamlclients; do
+  crd="${crd}.k8s.keycloak.org-v1.yml"
   curl -fsSL "${BASE}/${crd}" -o "${CHART_DIR}/crds/${crd}"
 done
 
