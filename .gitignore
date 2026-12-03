@@ -8,3 +8,4 @@ image/extensions/build/
 image/extensions/.gradle/
 .idea/
 .vscode/
+image/extensions/.gradle-home/
