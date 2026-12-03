@@ -6,3 +6,6 @@ aurora_instance_class = "db.t4g.medium"
 aurora_instance_count = 1
 create_ecr_repo       = true
 aurora_engine_version = "16.15"
+github_oidc_sub_prefix = "repo:Yaathvik2020@196091350/keycloak-platform@1480989679"
+region = "us-east-1"
+github_repo = "Yaathvik2020/keycloak-platform"

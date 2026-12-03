@@ -88,6 +88,7 @@ module "github_ci" {
 
   env         = var.env
   github_repo = var.github_repo
+  sub_prefix  = var.github_oidc_sub_prefix != "" ? var.github_oidc_sub_prefix : "repo:${var.github_repo}"
   account_id  = local.account_id
   region      = var.region
   ssm_prefix  = local.ssm_prefix

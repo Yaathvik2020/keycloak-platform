@@ -7,6 +7,11 @@
 
 variable "env" { type = string }
 variable "github_repo" { type = string }
+
+# OIDC "sub" prefix. Repos created after 2026-07-15 use the immutable format
+# "repo:<owner>@<owner_id>/<repo>@<repo_id>"; older repos use "repo:<owner>/<repo>".
+# Get yours with: gh api repos/<owner>/<repo>/actions/oidc/customization/sub --jq .sub_claim_prefix
+variable "sub_prefix" { type = string }
 variable "account_id" { type = string }
 variable "region" { type = string }
 variable "ssm_prefix" { type = string }
@@ -33,9 +38,9 @@ data "aws_iam_policy_document" "trust_env" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repo}:environment:${var.env}",
-        "repo:${var.github_repo}:pull_request",   # plan on PRs
-        "repo:${var.github_repo}:ref:refs/heads/main", # plan jobs on main + nightly drift check
+        "${var.sub_prefix}:environment:${var.env}",
+        "${var.sub_prefix}:pull_request",   # plan on PRs
+        "${var.sub_prefix}:ref:refs/heads/main", # plan jobs on main + nightly drift check
       ]
     }
   }
@@ -56,7 +61,7 @@ data "aws_iam_policy_document" "trust_tags" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/tags/v*"]
+      values   = ["${var.sub_prefix}:ref:refs/tags/v*"]
     }
   }
 }

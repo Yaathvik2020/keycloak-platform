@@ -49,3 +49,9 @@ variable "keycloak_namespace" {
   type    = string
   default = "iam"
 }
+
+variable "github_oidc_sub_prefix" {
+  description = "OIDC sub prefix of the GitHub repo. Empty = classic \"repo:<github_repo>\". New repos (after 2026-07-15) need the immutable form: gh api repos/<owner>/<repo>/actions/oidc/customization/sub --jq .sub_claim_prefix"
+  type        = string
+  default     = ""
+}
