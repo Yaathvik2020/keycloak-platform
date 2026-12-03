@@ -35,7 +35,9 @@ RUN --mount=type=cache,target=/home/gradle/.gradle \
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
 
 # Build-time options (baked into the optimized server)
+# db-driver is a BUILD-time option (ignored at runtime on an optimized image)
 ENV KC_DB=postgres \
+    KC_DB_DRIVER=software.amazon.jdbc.Driver \
     KC_HEALTH_ENABLED=true \
     KC_METRICS_ENABLED=true \
     KC_FEATURES=token-exchange,passkeys

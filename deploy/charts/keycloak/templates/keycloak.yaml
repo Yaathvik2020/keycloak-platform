@@ -50,8 +50,6 @@ spec:
       {{- end }}
 
   additionalOptions:
-    - name: db-driver
-      value: software.amazon.jdbc.Driver
     - name: log-level
       value: {{ $kc.logLevel | quote }}
     - name: log-console-output
