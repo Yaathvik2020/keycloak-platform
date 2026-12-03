@@ -4,10 +4,10 @@ externalSecrets:
 
 aws:
   externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-dev-external-secrets
-  certificateArn: arn:aws:acm:us-east-1:214920156606:certificate/79f389f3-6418-42f7-92bc-516e4cd5c32a
+  certificateArn: arn:aws:acm:us-east-1:214920156606:certificate/82b5f08e-5009-408c-a27f-e594a4f64984
 
 keycloak:
-  hostname: ksys-dev.ksysglobaltech.online
+  hostname: auth-dev.ksysglobaltech.online
   instances: 1
   db:
     host: keycloak-dev.cluster-c0xm4syq0ixx.us-east-1.rds.amazonaws.com

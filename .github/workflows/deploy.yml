@@ -73,7 +73,7 @@ jobs:
 
       - name: Smoke test
         run: |
-          case "${{ inputs.env }}" in dev) HOST=ksys-dev.ksysglobaltech.online ;; stage) HOST=ksys-stage.ksysglobaltech.online ;; *) HOST=ksys.ksysglobaltech.online ;; esac
+          case "${{ inputs.env }}" in dev) HOST=auth-dev.ksysglobaltech.online ;; stage) HOST=ksys-stage.ksysglobaltech.online ;; *) HOST=ksys.ksysglobaltech.online ;; esac
           curl -fsS "https://$HOST/realms/rac/.well-known/openid-configuration" \
             | jq -e '.code_challenge_methods_supported | index("S256")'
           echo "Deployed ${{ inputs.image_tag }} to ${{ inputs.env }}"
