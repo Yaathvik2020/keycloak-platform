@@ -25,7 +25,8 @@ releases:
   - name: external-secrets
     namespace: external-secrets
     chart: external-secrets/external-secrets
-    installed: {{ .Values.externalSecrets.install }}
+    # never `installed: false`: in helmfile that UNINSTALLS the release (deleted ESO before)
+    condition: externalSecrets.enabled
     version: {{ .Values.versions.externalSecrets | quote }}
     values:
       - installCRDs: true

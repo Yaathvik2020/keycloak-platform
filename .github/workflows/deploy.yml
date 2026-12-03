@@ -54,6 +54,10 @@ jobs:
       - name: Upgrade operator CRDs first (Helm never upgrades crds/)
         run: kubectl apply --server-side --force-conflicts -f deploy/charts/keycloak-operator/crds/
 
+      - name: Install External Secrets first (only if enabled for this env)
+        working-directory: deploy
+        run: helmfile -e ${{ inputs.env }} --selector name=external-secrets apply
+
       - name: helmfile diff
         working-directory: deploy
         run: helmfile -e ${{ inputs.env }} diff --state-values-set keycloak.image.tag=${{ inputs.image_tag }}

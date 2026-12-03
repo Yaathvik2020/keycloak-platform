@@ -1,6 +1,6 @@
 # External Secrets is installed by this project on boutique-dev (no other owner)
 externalSecrets:
-  install: true
+  enabled: true
 
 aws:
   externalSecretsRoleArn: arn:aws:iam::214920156606:role/keycloak-dev-external-secrets
