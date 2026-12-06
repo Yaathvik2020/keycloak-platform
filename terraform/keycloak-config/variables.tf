@@ -50,3 +50,8 @@ variable "create_test_user" {
   type        = bool
   default     = false
 }
+
+variable "enable_oidc_demo_client" {
+  type    = bool
+  default = false
+}

@@ -118,3 +118,17 @@ module "legacy_mobile_ropc" {
   ropc_sunset_date      = "2027-03-31"
   access_token_lifespan = "5m"
 }
+
+module "oidc_demo" {
+  source   = "./modules/client"
+  count    = var.enable_oidc_demo_client ? 1 : 0
+  realm_id = module.realm.realm_id
+
+  client_id   = "oidc-demo"
+  name        = "OIDC demo app (localhost)"
+  access_type = "PUBLIC"
+
+  valid_redirect_uris             = ["http://localhost:3000/callback"]
+  valid_post_logout_redirect_uris = ["http://localhost:3000/"]
+  web_origins                     = ["http://localhost:3000"]
+}

@@ -10,3 +10,4 @@ create_test_user          = true
 # applied 2026-12-03-0937
 # applied 2026-12-06-1132
 # applied 2026-12-06-1147
+enable_oidc_demo_client = true
