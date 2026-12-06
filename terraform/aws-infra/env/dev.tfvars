@@ -1,7 +1,7 @@
 env                    = "dev"
 eks_cluster_name       = "boutique-dev"
-vpc_id                 = "vpc-0183dc7902c51ae2c"
-db_subnet_ids          = ["subnet-062bd7fafcca8581b", "subnet-0638b399f6d699b4b"]
+vpc_id                = "vpc-05243d626195d0474"
+db_subnet_ids         = ["subnet-066b40b66b78668d6", "subnet-0009a64834ea01e85"]
 aurora_instance_class  = "db.t4g.medium"
 aurora_instance_count  = 1
 create_ecr_repo        = true
