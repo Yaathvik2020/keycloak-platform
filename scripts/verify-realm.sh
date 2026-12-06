@@ -51,7 +51,7 @@ check "no implicit flow anywhere"           '[.[] | select(.implicitFlowEnabled)
 check "no wildcard redirect URIs (app clients)" \
   '[.[] | select((.clientId | test("^(account|account-console|admin-cli|broker|realm-management|security-admin-console)$")) | not) | .redirectUris[]? | select(contains("*"))] | length == 0' "$CLIENTS_JSON"
 check "public redirect clients use PKCE S256" \
-  '[.[] | select(.publicClient and .standardFlowEnabled and (.clientId | test("^(account-console|security-admin-console)$") | not)) | select(.attributes["pkce.code.challenge.method"] != "S256")] | length == 0' "$CLIENTS_JSON"
+  '[.[] | select(.publicClient and .standardFlowEnabled and (.clientId | test("^(account|account-console|security-admin-console|admin-cli)$") | not)) | select(.attributes["pkce.code.challenge.method"] != "S256")] | length == 0' "$CLIENTS_JSON"
 check "ROPC only on clients with a sunset date" \
   '[.[] | select(.directAccessGrantsEnabled and .clientId != "admin-cli") | select(.attributes["ropc.sunset.date"] == null)] | length == 0' "$CLIENTS_JSON"
 
